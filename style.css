@@ -118,6 +118,92 @@ html, body {
   max-width: 90vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
+.start-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+/* Parents button: hold for 3 seconds. The white fill shows how long is left. */
+#parentsBtn {
+  position: relative; overflow: hidden;
+  font-family: inherit; font-weight: 700; font-size: 17px; color: #01579B;
+  padding: 10px 18px; border: none; border-radius: 999px; cursor: pointer;
+  background: rgba(255,255,255,.45); box-shadow: 0 3px 0 rgba(0,0,0,.12);
+  min-width: 150px; touch-action: none; -webkit-touch-callout: none;
+}
+#parentsBtn .fill {
+  position: absolute; inset: 0; width: 0; background: rgba(255,255,255,.95);
+  transition: width .2s;
+}
+#parentsBtn.holding .fill { width: 100%; transition: width 3s linear; }
+#parentsBtn .label { position: relative; pointer-events: none; }
+
+/* ---------- Parents area (grown-ups) ---------- */
+#parents {
+  position: fixed; inset: 0; z-index: 7;
+  background: #F5F7FA; color: #263238;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; user-select: none;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 400;
+}
+.p-wrap {
+  max-width: 640px; margin: 0 auto;
+  padding: 0 16px calc(env(safe-area-inset-bottom) + 30px);
+}
+#parents header {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; justify-content: space-between; align-items: center;
+  background: #F5F7FA; padding: calc(env(safe-area-inset-top) + 12px) 0 10px;
+}
+#parents h2 { font-size: 26px; font-weight: 700; }
+#parents h3 { font-size: 19px; font-weight: 700; margin-bottom: 6px; }
+#parents button { font-family: inherit; cursor: pointer; }
+#parentsDone {
+  font-size: 18px; font-weight: 700; padding: 10px 22px; border: none; border-radius: 999px;
+  background: #0288D1; color: #fff;
+}
+.p-help { font-size: 16px; line-height: 1.4; color: #455A64; margin: 4px 0 12px; }
+.p-status {
+  font-size: 15px; line-height: 1.4; background: #FFF3E0; color: #E65100;
+  border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
+}
+.p-summary {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+  font-size: 15px; margin-bottom: 10px;
+}
+.p-summary span { font-weight: 700; }
+.p-summary label { display: flex; align-items: center; gap: 6px; color: #455A64; }
+.p-summary input { width: 20px; height: 20px; }
+
+#wordList { list-style: none; background: #fff; border-radius: 16px; overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+#wordList li {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px 8px 14px; border-bottom: 1px solid #ECEFF1;
+}
+#wordList li:last-child { border-bottom: none; }
+#wordList li.recording { background: #FFEBEE; }
+#wordList .w { font-family: "Andika", system-ui, sans-serif; font-weight: 700; font-size: 24px; flex: 1; min-width: 0; }
+#wordList .tag { font-size: 13px; color: #78909C; white-space: nowrap; }
+#wordList .tag.yes { color: #2E7D32; font-weight: 700; }
+#wordList li.recording .tag { color: #C62828; font-weight: 700; }
+#wordList li button {
+  width: 46px; height: 46px; flex: none; border: none; border-radius: 50%;
+  background: #E3F2FD; font-size: 20px;
+}
+#wordList li button.rec { background: #FFEBEE; }
+#wordList li.recording button.rec { background: #E53935; color: #fff; animation: pulse 1s ease-in-out infinite; }
+#wordList li button.del { background: transparent; }
+#wordList li button.del.confirm { width: auto; padding: 0 10px; border-radius: 999px; background: #E53935; color: #fff; font-size: 14px; font-weight: 700; }
+#wordList li button:disabled { opacity: .35; cursor: default; }
+#wordList li.p-empty { justify-content: center; padding: 22px; font-size: 18px; }
+
+.p-backup { margin-top: 22px; background: #fff; border-radius: 16px; padding: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.p-backup p { font-size: 15px; line-height: 1.4; color: #455A64; margin-bottom: 12px; }
+.p-backup-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.p-backup-buttons button {
+  font-size: 16px; font-weight: 700; padding: 10px 18px; border: none; border-radius: 999px;
+  background: #E3F2FD; color: #01579B;
+}
+@keyframes pulse { 50% { transform: scale(1.1); } }
+
 /* ---------- Finish screen ---------- */
 #finish {
   position: fixed; inset: 0; z-index: 5;

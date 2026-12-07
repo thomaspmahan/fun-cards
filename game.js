@@ -3,6 +3,8 @@
 // 2. Tap the word (the white part of the card) to hear it read.
 // 3. Tap the right edge of the card to go forward, the left edge to go back.
 // 4. After the last card, there's a big celebration.
+// Grown-ups: hold the 👪 Parents button on the start screen for 3 seconds to
+// record your own voice for any card (see parents.js and recordings.js).
 
 // ---------- Word lists (edit these!) ----------
 // Dolch sight words, the lists most US schools use for Pre-K and Kindergarten.
@@ -197,7 +199,9 @@ function hearWord() {
   wordEl.classList.remove('heard');
   void wordEl.offsetWidth;            // restart the bounce animation
   wordEl.classList.add('heard');
-  say(order[index]);
+  // A family recording plays if this card has one; otherwise the built-in voice reads it.
+  const w = order[index];
+  if (!Recordings.play(w)) say(w);
 }
 
 function flip(step) {
@@ -212,6 +216,7 @@ function flip(step) {
 
   busy = true;
   if ('speechSynthesis' in window) speechSynthesis.cancel();
+  Recordings.stop();
   const back = step < 0;
   whoosh(back);
   cardEl.classList.add(back ? 'back-out' : 'out');
@@ -298,6 +303,7 @@ DECKS.forEach(d => {
 
 function goHome() {
   if ('speechSynthesis' in window) speechSynthesis.cancel();
+  Recordings.stop();
   finishEl.classList.add('hidden');
   startEl.classList.remove('hidden');
 }

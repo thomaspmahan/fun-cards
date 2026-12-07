@@ -7,6 +7,7 @@ Flash cards for practicing sight words, built as a Progressive Web App (PWA).
 - Tap the right edge of the card to go forward, the left edge to go back. The order is set when a deck is picked.
 - A small celebration every 10 cards, and a big finish (trophy and confetti) after the last card.
 - The 🗣️ button on the start screen switches between the device's voices.
+- **Parents:** hold the 👪 Parents button for 3 seconds to record your own voice for any word. Cards with a recording play it; the rest use the built-in voice. Recordings stay on that device, and **Save backup** / **Load backup** moves them between devices.
 - Works offline once it's loaded, and can be installed to a phone or tablet home screen.
 
 **Play it:** https://thomaspmahan.github.io/fun-cards/
@@ -20,6 +21,8 @@ Flash cards for practicing sight words, built as a Progressive Web App (PWA).
 | `index.html` | The page itself |
 | `style.css` | Colors, fonts, card layout and animations |
 | `game.js` | The word lists and all the game logic |
+| `recordings.js` | Saves, plays and backs up family voice recordings (on the device only) |
+| `parents.js` | The Parents area: hold-to-open button, record/play/delete for each word, backup |
 | `andika-bold.woff2` | Andika, a font made for beginning readers (SIL Open Font License, see `andika-LICENSE.txt`) |
 | `manifest.json` | Tells phones the app's name and icon so it can be installed |
 | `sw.js` | Service worker: saves the files so the game works offline |
@@ -28,7 +31,7 @@ Flash cards for practicing sight words, built as a Progressive Web App (PWA).
 ## Making changes
 
 1. Edit a file (on github.com, open the file and click the pencil icon).
-2. In `sw.js`, bump the number in `fun-cards-v3` (to v4, v5 and so on), or devices will keep showing the old version.
+2. In `sw.js`, bump the number in `fun-cards-v4` (to v5, v6 and so on), or devices will keep showing the old version.
 3. Commit. GitHub Pages updates the live site in a minute or two.
 
 Easy first tweaks in `game.js`:

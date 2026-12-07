@@ -42,7 +42,36 @@
     <h1>Fun<br>Cards</h1>
     <div id="decks"></div>
     <p class="hint">Say the word. Tap it to hear it.<br>Tap the edges to go forward and back.</p>
-    <button id="voicePick" aria-label="Change the voice">🗣️ <span id="voiceName">Voice</span></button>
+    <div class="start-tools">
+      <button id="voicePick" aria-label="Change the voice">🗣️ <span id="voiceName">Voice</span></button>
+      <!-- Grown-ups only: hold for 3 seconds to open. -->
+      <button id="parentsBtn" aria-label="Parents. Hold for 3 seconds."><span class="fill"></span><span class="label">👪 Parents</span></button>
+    </div>
+  </div>
+
+  <div id="parents" class="hidden" role="dialog" aria-label="Parents">
+    <div class="p-wrap">
+      <header>
+        <h2>👪 Parents</h2>
+        <button id="parentsDone">Done</button>
+      </header>
+      <p class="p-help">Record your voice for any word. Tap 🎙️, say the word, then tap ⏹. Words without a recording use the built-in voice.</p>
+      <p id="pStatus" class="p-status hidden"></p>
+      <div class="p-summary">
+        <span id="recCount"></span>
+        <label><input type="checkbox" id="onlyMissing"> Only words not recorded yet</label>
+      </div>
+      <ul id="wordList"></ul>
+      <section class="p-backup">
+        <h3>Backup</h3>
+        <p>Recordings are saved only on this device. Save a backup to keep them safe, or to move them to another phone or tablet.</p>
+        <div class="p-backup-buttons">
+          <button id="exportBtn">💾 Save backup</button>
+          <button id="importBtn">📂 Load backup</button>
+        </div>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+      </section>
+    </div>
   </div>
 
   <div id="finish" class="hidden">
@@ -54,7 +83,9 @@
     </div>
   </div>
 
+  <script src="recordings.js"></script>
   <script src="game.js"></script>
+  <script src="parents.js"></script>
   <script>
     // Register the service worker so the game works offline and can be installed.
     if ('serviceWorker' in navigator) {
