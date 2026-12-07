@@ -204,6 +204,61 @@ html, body {
 }
 @keyframes pulse { 50% { transform: scale(1.1); } }
 
+.p-all { background: #fff; border-radius: 16px; padding: 16px; margin: 6px 0 22px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08); text-align: center; }
+#recordAllBtn {
+  width: 100%; font-size: 22px; font-weight: 700; padding: 16px; border: none; border-radius: 999px;
+  background: #E53935; color: #fff; box-shadow: 0 5px 0 #B71C1C;
+}
+#recordAllBtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #B71C1C; }
+#recordAllBtn:disabled { opacity: .4; }
+#recordAllHelp { font-size: 15px; line-height: 1.4; color: #455A64; margin-top: 12px; }
+.p-list-title { margin-top: 4px; }
+
+/* ---------- Record them all ---------- */
+#recordAll {
+  position: fixed; inset: 0; z-index: 8;
+  display: flex; flex-direction: column;
+  background: #F5F7FA; color: #263238;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 20px);
+}
+#recordAll button { font-family: inherit; cursor: pointer; }
+.ra-top { display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: 700; }
+#raStop { font-size: 16px; font-weight: 700; padding: 9px 16px; border: none; border-radius: 999px; background: #ECEFF1; color: #37474F; }
+.ra-bar { height: 10px; background: #E0E0E0; border-radius: 99px; margin: 12px 0 0; overflow: hidden; }
+#raBarFill { height: 100%; width: 0; background: #66BB6A; border-radius: 99px; transition: width .3s; }
+
+.ra-main, .ra-done {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 18px; width: 100%; max-width: 560px; margin: 0 auto;
+}
+.ra-card {
+  width: 100%; aspect-ratio: 3 / 2; max-height: 38vh;
+  display: flex; align-items: center; justify-content: center;
+  background: #fff; border-radius: 26px; border: 6px solid #CFD8DC;
+  transition: border-color .2s;
+}
+#recordAll.listening .ra-card { border-color: #E53935; }
+#raWord { font-family: "Andika", system-ui, sans-serif; font-weight: 700; font-size: clamp(56px, 18vw, 120px); color: #37474F; }
+.ra-state { min-height: 2.8em; font-size: 17px; line-height: 1.4; text-align: center; color: #455A64; }
+#recordAll.listening .ra-state { color: #C62828; font-weight: 700; }
+.ra-big {
+  width: 100%; font-size: 26px; font-weight: 700; padding: 18px; border: none; border-radius: 999px;
+  background: #0288D1; color: #fff; box-shadow: 0 6px 0 #01579B;
+}
+.ra-big:active { transform: translateY(4px); box-shadow: 0 2px 0 #01579B; }
+.ra-big:disabled { opacity: .5; }
+.ra-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.ra-row button {
+  font-size: 16px; font-weight: 700; padding: 11px 16px; border: none; border-radius: 999px;
+  background: #E3F2FD; color: #01579B;
+}
+.ra-row button:disabled { opacity: .35; }
+.ra-trophy { font-size: 90px; line-height: 1; }
+.ra-done h2 { font-size: 26px; text-align: center; line-height: 1.3; }
+.ra-done p { font-size: 16px; color: #455A64; text-align: center; }
+
 /* ---------- Finish screen ---------- */
 #finish {
   position: fixed; inset: 0; z-index: 5;

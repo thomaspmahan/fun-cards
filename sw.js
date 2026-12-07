@@ -1,7 +1,7 @@
 // Service worker: saves the game's files on the device so it works offline.
 // When you change any game file, bump the version number below so devices
 // pick up the new version.
-const CACHE = 'fun-cards-v4';
+const CACHE = 'fun-cards-v5';
 const FILES = [
   './',
   './index.html',

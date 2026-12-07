@@ -69,7 +69,14 @@
 
   function render() {
     const done = ALL.filter(w => Recordings.has(w)).length;
+    const missing = ALL.length - done;
     countEl2.textContent = `🎙️ ${done} of ${ALL.length} recorded`;
+    $('recordAllBtn').textContent = missing && done ? `🎙️ Record the rest (${missing})` : '🎙️ Record them all';
+    $('recordAllHelp').textContent =
+      !done ? `Shows all ${ALL.length} words, one after another. Say each word and tap Next. About 5 minutes.`
+      : missing ? `Picks up with the ${missing} word${missing === 1 ? '' : 's'} not recorded yet.`
+      : `Every word is recorded. Tap to go through all ${ALL.length} again.`;
+    $('recordAllBtn').disabled = !Recordings.canRecord();
     listEl.innerHTML = '';
     const words = onlyMissing.checked ? ALL.filter(w => !Recordings.has(w) || w === recordingWord) : ALL;
     if (!words.length) {
@@ -159,7 +166,7 @@
     const blob = await Recordings.stopRecording();
     if (keep && word && blob && blob.size > 0) {
       try {
-        await Recordings.put(word, blob);
+        await Recordings.put(word, await Recordings.tidy(blob));
         Recordings.play(word);   // play it back right away so you can hear how it came out
       } catch (e) {
         showStatus('Couldn’t save that recording. Try again.');
@@ -167,6 +174,140 @@
     }
     if (!panel.classList.contains('hidden')) render();
   }
+
+  // ---------- Record them all ----------
+  // One word after another. The mic starts listening as soon as a word shows.
+  // Say it, tap Next: it's saved and the next word comes up, already listening.
+  const RA_MAX_MS = 10000;   // no tap for 10 seconds? Pause, in case a kid needed you.
+  const raEl = $('recordAll'), raMain = raEl.querySelector('.ra-main'), raDone = raEl.querySelector('.ra-done');
+  const raBig = $('raBig'), raBack = $('raBack'), raRedo = $('raRedo'), raHear = $('raHear'), raSkip = $('raSkip');
+  const ra = { words: [], i: 0, state: 'paused', msg: '', timer: null };
+
+  function paint() {
+    const n = ra.words.length, word = ra.words[ra.i];
+    $('raProgress').textContent = `Word ${Math.min(ra.i + 1, n)} of ${n}`;
+    $('raBarFill').style.width = (100 * ra.i / n) + '%';
+    $('raWord').textContent = word || '';
+    const busy = ra.state === 'starting' || ra.state === 'saving';
+    const listening = ra.state === 'listening';
+    raEl.classList.toggle('listening', listening);
+
+    $('raState').textContent =
+      listening ? '🔴 Listening… say the word, then tap Next'
+      : ra.state === 'saving' ? 'Saved ✓'
+      : ra.state === 'starting' ? 'Getting the mic ready…'
+      : ra.msg;
+    raBig.textContent = listening || busy ? 'Next ▶' : '🎙️ Record';
+    raBig.disabled = busy;
+    raBack.disabled = busy || ra.i === 0;
+    raRedo.classList.toggle('hidden', !listening);
+    raHear.classList.toggle('hidden', listening || busy || !Recordings.has(word));
+    raSkip.textContent = !listening && Recordings.has(word) ? 'Keep, next ⏭' : 'Skip ⏭';
+    raSkip.disabled = busy;
+  }
+
+  function startAll() {
+    const missing = ALL.filter(w => !Recordings.has(w));
+    ra.words = missing.length ? missing : ALL.slice();
+    ra.i = 0;
+    showStatus('');
+    raDone.classList.add('hidden');
+    raMain.classList.remove('hidden');
+    raEl.classList.remove('hidden');
+    listen();
+  }
+  $('recordAllBtn').addEventListener('click', startAll);
+
+  async function listen() {
+    clearTimeout(ra.timer);
+    if (ra.i >= ra.words.length) { showDone(); return; }
+    ra.state = 'starting'; ra.msg = ''; paint();
+    Recordings.stop();
+    try {
+      await Recordings.startRecording();
+    } catch (e) {
+      pause('The microphone isn’t available. Check that Safari is allowed to use the microphone in Settings, then tap Record.');
+      return;
+    }
+    if (raEl.classList.contains('hidden')) { await Recordings.stopRecording(); return; }  // stopped meanwhile
+    ra.state = 'listening'; paint();
+    ra.timer = setTimeout(() => pause(), RA_MAX_MS);
+  }
+
+  // Throw away whatever is being recorded right now.
+  async function discard(keepMic) {
+    clearTimeout(ra.timer);
+    if (Recordings.isRecording()) await Recordings.stopRecording(keepMic);
+    else if (!keepMic) Recordings.releaseMic();
+  }
+
+  async function pause(msg) {
+    await discard(false);   // mic off while paused (on iPhone, playback is quiet while the mic is on)
+    ra.state = 'paused';
+    ra.msg = msg || 'Paused. Tap Record when you’re ready.';
+    paint();
+  }
+
+  async function saveAndNext() {
+    clearTimeout(ra.timer);
+    ra.state = 'saving'; paint();
+    const word = ra.words[ra.i];
+    const blob = await Recordings.stopRecording(true);
+    if (blob && blob.size) {
+      try { await Recordings.put(word, await Recordings.tidy(blob)); }
+      catch (e) { pause('Couldn’t save that one. Tap Record to try again.'); return; }
+    }
+    ra.i++;
+    listen();
+  }
+
+  raBig.addEventListener('click', () => {
+    if (ra.state === 'listening') saveAndNext();
+    else if (ra.state === 'paused') listen();
+  });
+  raRedo.addEventListener('click', async () => {
+    if (ra.state !== 'listening') return;
+    await discard(true);
+    listen();
+  });
+  raSkip.addEventListener('click', async () => {
+    if (ra.state !== 'listening' && ra.state !== 'paused') return;
+    await discard(true);
+    ra.i++;
+    listen();
+  });
+  raBack.addEventListener('click', async () => {
+    if (ra.i === 0 || (ra.state !== 'listening' && ra.state !== 'paused')) return;
+    await discard(false);
+    ra.i--;
+    pause('Went back one. Tap ▶ Hear it to check it, or 🎙️ Record to redo it.');
+  });
+  raHear.addEventListener('click', () => Recordings.play(ra.words[ra.i]));
+
+  function showDone() {
+    clearTimeout(ra.timer);
+    Recordings.releaseMic();
+    const got = ra.words.filter(w => Recordings.has(w)).length;
+    const skipped = ra.words.length - got;
+    $('raDoneText').textContent = skipped
+      ? `${got} recorded! ${skipped} skipped (those use the built-in voice).`
+      : `All ${got} words recorded!`;
+    $('raBarFill').style.width = '100%';
+    $('raProgress').textContent = 'All done!';
+    raEl.classList.remove('listening');
+    raMain.classList.add('hidden');
+    raDone.classList.remove('hidden');
+  }
+
+  async function closeAll() {
+    await discard(false);
+    Recordings.stop();
+    ra.state = 'paused';
+    raEl.classList.add('hidden');
+    render();
+  }
+  $('raStop').addEventListener('click', closeAll);
+  $('raFinish').addEventListener('click', closeAll);
 
   // ---------- Backup ----------
   $('exportBtn').addEventListener('click', async () => {

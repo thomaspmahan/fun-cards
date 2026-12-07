@@ -55,8 +55,13 @@
         <h2>👪 Parents</h2>
         <button id="parentsDone">Done</button>
       </header>
-      <p class="p-help">Record your voice for any word. Tap 🎙️, say the word, then tap ⏹. Words without a recording use the built-in voice.</p>
       <p id="pStatus" class="p-status hidden"></p>
+      <section class="p-all">
+        <button id="recordAllBtn">🎙️ Record them all</button>
+        <p id="recordAllHelp"></p>
+      </section>
+      <h3 class="p-list-title">Word by word</h3>
+      <p class="p-help">Fix or redo any word here. Tap 🎙️, say the word, then tap ⏹. Words without a recording use the built-in voice.</p>
       <div class="p-summary">
         <span id="recCount"></span>
         <label><input type="checkbox" id="onlyMissing"> Only words not recorded yet</label>
@@ -71,6 +76,32 @@
         </div>
         <input type="file" id="importFile" accept=".json,application/json" hidden>
       </section>
+    </div>
+  </div>
+
+  <!-- "Record them all": one word after another. -->
+  <div id="recordAll" class="hidden" role="dialog" aria-label="Record them all">
+    <div class="ra-top">
+      <span id="raProgress"></span>
+      <button id="raStop">✕ Stop</button>
+    </div>
+    <div class="ra-bar"><div id="raBarFill"></div></div>
+    <div class="ra-main">
+      <div class="ra-card"><span id="raWord"></span></div>
+      <p id="raState" class="ra-state"></p>
+      <button id="raBig" class="ra-big"></button>
+      <div class="ra-row">
+        <button id="raBack">◀ Back</button>
+        <button id="raRedo">↺ Redo</button>
+        <button id="raHear">▶ Hear it</button>
+        <button id="raSkip">Skip ⏭</button>
+      </div>
+    </div>
+    <div class="ra-done hidden">
+      <div class="ra-trophy">🎉</div>
+      <h2 id="raDoneText"></h2>
+      <p>Tap any word in the list to hear it or redo it.</p>
+      <button id="raFinish" class="ra-big">Back to the list</button>
     </div>
   </div>
 
